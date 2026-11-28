@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data.SqlClient;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace FoodSaver
 {
@@ -20,6 +21,30 @@ namespace FoodSaver
         protected void Filter_Changed(object sender, EventArgs e)
         {
             Bind();
+        }
+
+        protected void rptDonations_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName != "UpdateStatus")
+                return;
+
+            var statusDropDown = (DropDownList)e.Item.FindControl("ddlRowStatus");
+            var status = statusDropDown.SelectedValue;
+
+            if (!IsValidStatus(status))
+                return;
+
+            DbHelper.ExecuteNonQuery(
+                "UPDATE Donations SET Status=@s WHERE Id=@d",
+                new SqlParameter("@s", status),
+                new SqlParameter("@d", Convert.ToInt32(e.CommandArgument)));
+
+            Bind();
+        }
+
+        private static bool IsValidStatus(string status)
+        {
+            return status == "Pending" || status == "Completed" || status == "Cancelled";
         }
 
         private void Bind()

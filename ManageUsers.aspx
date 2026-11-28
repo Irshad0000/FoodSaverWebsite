@@ -1,5 +1,4 @@
-﻿//This is adimn manageuser
-<%@ Page Language="C#" MasterPageFile="~/Admin.Master" AutoEventWireup="true" CodeBehind="ManageUsers.aspx.cs" Inherits="FoodSaver.ManageUsers" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/Admin.Master" AutoEventWireup="true" CodeBehind="ManageUsers.aspx.cs" Inherits="FoodSaver.ManageUsers" %>
 <asp:Content ID="C1" ContentPlaceHolderID="MainContent" runat="server">
 
 <div class="db-header">
@@ -42,7 +41,7 @@
             <th>Role</th>
             <th>Status</th>
             <th>Joined On</th>
-            <th style="width:100px;">Action</th>
+            <th style="width:180px;">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -71,6 +70,11 @@
                           CommandArgument='<%# Eval("Id") %>'
                           CssClass="btn btn-sm btn-outline-fs"
                           Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Disable" : "Enable" %>' />
+           <asp:LinkButton runat="server" CommandName="Delete"
+                           CommandArgument='<%# Eval("Id") %>'
+                           CssClass="btn btn-sm btn-outline-danger ms-1"
+                           Text="Delete"
+                           OnClientClick="return confirm('Are you sure you want to permanently delete this user?');" />
         </td>
       </tr>
     </ItemTemplate>

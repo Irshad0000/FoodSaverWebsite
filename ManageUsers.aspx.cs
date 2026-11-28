@@ -1,5 +1,6 @@
 ﻿//this is manage user.aspx.cs
 using System;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -71,6 +72,74 @@ namespace FoodSaver
                 lblMsg.CssClass = "d-block mb-3 text-success";
                 lblMsg.Text = "User status updated.";
                 Bind();
+            }
+            else if (e.CommandName == "Delete")
+            {
+                var id = Convert.ToInt32(e.CommandArgument);
+
+                if (id == Convert.ToInt32(Session["UserId"]))
+                {
+                    lblMsg.CssClass = "d-block mb-3 text-danger";
+                    lblMsg.Text = "You cannot delete your own admin account.";
+                    return;
+                }
+
+                try
+                {
+                    DeleteUser(id);
+                    lblMsg.CssClass = "d-block mb-3 text-success";
+                    lblMsg.Text = "User deleted successfully.";
+                    Bind();
+                }
+                catch (Exception)
+                {
+                    lblMsg.CssClass = "d-block mb-3 text-danger";
+                    lblMsg.Text = "Unable to delete this user. Please try again.";
+                }
+            }
+        }
+
+        private void DeleteUser(int userId)
+        {
+            var connectionString = ConfigurationManager
+                .ConnectionStrings["FoodSaverDb"]
+                .ConnectionString;
+
+            using (var connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        DeleteRelatedRows(connection, transaction,
+                            "DELETE FROM Notifications WHERE UserId=@u", userId);
+                        DeleteRelatedRows(connection, transaction,
+                            "DELETE FROM Requests WHERE RequestedByUserId=@u", userId);
+                        DeleteRelatedRows(connection, transaction,
+                            "DELETE FROM Donations WHERE DonorId=@u OR ClaimedByNGOId=@u", userId);
+                        DeleteRelatedRows(connection, transaction,
+                            "DELETE FROM Users WHERE Id=@u", userId);
+
+                        transaction.Commit();
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+        private static void DeleteRelatedRows(SqlConnection connection,
+            SqlTransaction transaction, string sql, int userId)
+        {
+            using (var command = new SqlCommand(sql, connection, transaction))
+            {
+                command.Parameters.AddWithValue("@u", userId);
+                command.ExecuteNonQuery();
             }
         }
     }

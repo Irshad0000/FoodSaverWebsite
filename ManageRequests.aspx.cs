@@ -35,6 +35,30 @@ namespace FoodSaver
             Bind();
         }
 
+        protected void rptRequests_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName != "UpdateStatus")
+                return;
+
+            var statusDropDown = (DropDownList)e.Item.FindControl("ddlRowStatus");
+            var status = statusDropDown.SelectedValue;
+
+            if (!IsValidStatus(status))
+                return;
+
+            DbHelper.ExecuteNonQuery(
+                "UPDATE Requests SET Status=@s WHERE Id=@r",
+                new SqlParameter("@s", status),
+                new SqlParameter("@r", Convert.ToInt32(e.CommandArgument)));
+
+            Bind();
+        }
+
+        private static bool IsValidStatus(string status)
+        {
+            return status == "Pending" || status == "Completed" || status == "Cancelled";
+        }
+
         private void Bind()
         {
             var search = txtSearch.Text.Trim();
