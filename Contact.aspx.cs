@@ -24,8 +24,6 @@ namespace FoodSaver
 
         protected void btnSend_Click(object sender, EventArgs e)
         {
-            Page.Validate("ContactForm");
-
             if (!Page.IsValid)
                 return;
 

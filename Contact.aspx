@@ -50,10 +50,6 @@
                 <asp:Label ID="lblMsg" runat="server"
                     CssClass="d-block mb-2" />
 
-                <asp:ValidationSummary ID="vsContact" runat="server"
-                    ValidationGroup="ContactForm"
-                    CssClass="text-danger mb-3" />
-
                 <div class="mb-3">
                     <label class="form-label" for="txtName">
                         Your Name
@@ -70,8 +66,15 @@
                         ControlToValidate="txtName"
                         ErrorMessage="Name is required."
                         Display="Dynamic"
+                        CssClass="text-danger" />
+
+                    <asp:RegularExpressionValidator ID="revContactName"
+                        runat="server"
+                        ControlToValidate="txtName"
+                        ErrorMessage="Name can contain letters and spaces only."
+                        Display="Dynamic"
                         CssClass="text-danger"
-                        ValidationGroup="ContactForm" />
+                        ValidationExpression="^[A-Za-z ]+$" />
                 </div>
 
                 <div class="mb-3">
@@ -82,7 +85,7 @@
                     <asp:TextBox ID="txtEmail" runat="server"
                         ClientIDMode="Static"
                         CssClass="form-control"
-                        TextMode="Email"
+                        TextMode="SingleLine"
                         MaxLength="150"
                         placeholder="you@example.com" />
 
@@ -91,8 +94,7 @@
                         ControlToValidate="txtEmail"
                         ErrorMessage="Email is required."
                         Display="Dynamic"
-                        CssClass="text-danger"
-                        ValidationGroup="ContactForm" />
+                        CssClass="text-danger" />
 
                     <asp:RegularExpressionValidator ID="revContactEmail"
                         runat="server"
@@ -100,8 +102,7 @@
                         ErrorMessage="Enter a valid email address."
                         Display="Dynamic"
                         CssClass="text-danger"
-                        ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
-                        ValidationGroup="ContactForm" />
+                        ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" />
                 </div>
 
                 <div class="mb-3">
@@ -122,15 +123,13 @@
                         ControlToValidate="txtMsg"
                         ErrorMessage="Message is required."
                         Display="Dynamic"
-                        CssClass="text-danger"
-                        ValidationGroup="ContactForm" />
+                        CssClass="text-danger" />
                 </div>
 
                 <asp:Button ID="btnSend" runat="server"
                     Text="Send Message"
                     CssClass="btn btn-success w-100 py-2"
-                    OnClick="btnSend_Click"
-                    ValidationGroup="ContactForm" />
+                    OnClick="btnSend_Click" />
 
             </div>
         </div>
