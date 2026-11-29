@@ -19,6 +19,7 @@
       <%-- Action buttons: go back to dashboard or donate again --%>
     <div class="d-flex justify-content-center gap-3 flex-wrap">
       <a href="Dashboard.aspx" class="btn btn-success px-4 py-2">Go to Dashboard</a>
+      <a href="Notifications.aspx" class="btn btn-outline-fs px-4 py-2">View Notifications</a>
       <a href="DonateFood.aspx" class="btn btn-outline-fs px-4 py-2">Make Another Donation</a>
     </div>
 

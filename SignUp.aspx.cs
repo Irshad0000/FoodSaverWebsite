@@ -23,8 +23,21 @@ namespace FoodSaver
                 return;
             }
 
-            DbHelper.ExecuteNonQuery(
-                "INSERT INTO Users (FullName, Email, Phone, Password, Role) VALUES (@n,@e,@p,@pw,@r)",
+            DbHelper.ExecuteNonQuery(@"
+                SET XACT_ABORT ON;
+                BEGIN TRY
+                  BEGIN TRANSACTION;
+                INSERT INTO Users (Email, Password, Role)
+                VALUES (@e, @pw, @r);
+
+                INSERT INTO Profiles (UserId, FullName, Phone)
+                VALUES (CONVERT(INT, SCOPE_IDENTITY()), @n, @p);
+                  COMMIT TRANSACTION;
+                END TRY
+                BEGIN CATCH
+                  IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                  THROW;
+                END CATCH",
                 new SqlParameter("@n", txtName.Text.Trim()),
                 new SqlParameter("@e", txtEmail.Text.Trim()),
                 new SqlParameter("@p", txtPhone.Text.Trim()),

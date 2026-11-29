@@ -11,38 +11,30 @@
 
 <div class="panel">
   <asp:Repeater ID="rptMy" runat="server">
-    <HeaderTemplate>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Food Item</th>
-            <th>Quantity</th>
-            <th>To (NGO)</th>
-            <th>Date</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-    </HeaderTemplate>
-
     <ItemTemplate>
-      <tr>
-        <td><%# Eval("FoodName") %></td>
-        <td><%# Eval("Quantity") %></td>
-        <td><%# Eval("NGOName") == DBNull.Value || Eval("NGOName") == null ? "—" : Eval("NGOName") %></td>
-        <td><%# Eval("CreatedAt","{0:dd MMM yyyy}") %></td>
-        <td>
+      <div class="list-row">
+        <div class="thumb">
+          <asp:Image ID="imgDonation" runat="server"
+                     ImageUrl='<%# ResolveUrl("~/" + Convert.ToString(Eval("ImagePath"))) %>'
+                     AlternateText="Food donation"
+                     Visible='<%# !string.IsNullOrEmpty(Convert.ToString(Eval("ImagePath"))) %>' />
+          <asp:Literal ID="litFoodPlaceholder" runat="server"
+                       Text='<%# string.IsNullOrEmpty(Convert.ToString(Eval("ImagePath"))) ? "🍲" : "" %>' />
+        </div>
+        <div class="info">
+          <div class="name"><%# Eval("FoodName") %></div>
+          <div class="sub">
+            <%# Eval("Quantity") %> • <%# Eval("CreatedAt", "{0:dd MMM yyyy}") %><br />
+            To: <%# Eval("NGOName") == DBNull.Value || Eval("NGOName") == null ? "—" : Eval("NGOName") %>
+          </div>
+        </div>
+        <div class="right">
           <span class='<%# "badge-pill-fs badge-" + Eval("Status").ToString().ToLower() %>'>
             <%# Eval("Status") %>
           </span>
-        </td>
-      </tr>
+        </div>
+      </div>
     </ItemTemplate>
-
-    <FooterTemplate>
-        </tbody>
-      </table>
-    </FooterTemplate>
   </asp:Repeater>
 
   <asp:Label ID="lblNone" runat="server" CssClass="text-muted d-block text-center py-4"

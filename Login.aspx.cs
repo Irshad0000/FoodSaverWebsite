@@ -21,7 +21,10 @@ namespace FoodSaver
             if (!Page.IsValid) return;
 
             var dt = DbHelper.ExecuteQuery(
-                "SELECT TOP 1 * FROM Users WHERE Email=@e AND Password=@p",
+                @"SELECT TOP 1 u.Id, p.FullName, u.Role
+                  FROM Users u
+                  INNER JOIN Profiles p ON p.UserId = u.Id
+                  WHERE u.Email=@e AND u.Password=@p",
                 new SqlParameter("@e", txtEmail.Text.Trim()),
                 new SqlParameter("@p", txtPwd.Text));
 

@@ -20,7 +20,7 @@ namespace FoodSaver
                 Response.Redirect("Login.aspx");
                 return;
             }
-            Bind();
+            if (!IsPostBack) Bind();
         }
 
         protected string TabClass(string status)
@@ -64,10 +64,10 @@ namespace FoodSaver
             var search = txtSearch.Text.Trim();
 
             var sql = @"
-                SELECT r.*, u.FullName AS RequesterName
+                SELECT r.*, p.FullName AS RequesterName
                 FROM Requests r
-                LEFT JOIN Users u ON u.Id = r.RequestedByUserId
-                WHERE (@s = '' OR u.FullName LIKE '%' + @s + '%' OR r.FoodType LIKE '%' + @s + '%')
+                LEFT JOIN Profiles p ON p.UserId = r.RequestedByUserId
+                WHERE (@s = '' OR p.FullName LIKE '%' + @s + '%' OR r.FoodType LIKE '%' + @s + '%')
                   AND (@st = '' OR r.Status = @st)
                 ORDER BY r.CreatedAt DESC";
 

@@ -25,17 +25,17 @@ namespace FoodSaver
             lblNGOs.Text = Convert.ToString(DbHelper.ExecuteScalar("SELECT COUNT(*) FROM Users WHERE Role='NGO'"));
 
             var dtDon = DbHelper.ExecuteQuery(@"
-                SELECT TOP 3 d.*, u.FullName AS DonorName
+                SELECT TOP 3 d.*, p.FullName AS DonorName
                 FROM Donations d
-                LEFT JOIN Users u ON u.Id = d.DonorId
+                LEFT JOIN Profiles p ON p.UserId = d.DonorId
                 ORDER BY d.CreatedAt DESC");
             rptRecentDonations.DataSource = dtDon;
             rptRecentDonations.DataBind();
 
             var dtReq = DbHelper.ExecuteQuery(@"
-                SELECT TOP 3 r.*, u.FullName AS RequesterName
+                SELECT TOP 3 r.*, p.FullName AS RequesterName
                 FROM Requests r
-                LEFT JOIN Users u ON u.Id = r.RequestedByUserId
+                LEFT JOIN Profiles p ON p.UserId = r.RequestedByUserId
                 ORDER BY r.CreatedAt DESC");
             rptRecentRequests.DataSource = dtReq;
             rptRecentRequests.DataBind();

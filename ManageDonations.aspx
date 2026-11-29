@@ -24,7 +24,7 @@
 </div>
 
 <div class="panel p-0">
-  <asp:Repeater ID="rptDonations" runat="server">
+  <asp:Repeater ID="rptDonations" runat="server" OnItemCommand="rptDonations_ItemCommand">
     <HeaderTemplate>
       <table class="data-table">
         <thead>
@@ -35,6 +35,7 @@
             <th>To (NGO)</th>
             <th>Date</th>
             <th>Status</th>
+            <th>Update Status</th>
           </tr>
         </thead>
         <tbody>
@@ -51,6 +52,17 @@
           <span class='<%# "badge-pill-fs badge-" + Eval("Status").ToString().ToLower() %>'>
             <%# Eval("Status") %>
           </span>
+        </td>
+        <td>
+          <asp:DropDownList ID="ddlRowStatus" runat="server" CssClass="form-select"
+                            SelectedValue='<%# Eval("Status") %>'>
+            <asp:ListItem Text="Pending" Value="Pending" />
+            <asp:ListItem Text="Completed" Value="Completed" />
+            <asp:ListItem Text="Cancelled" Value="Cancelled" />
+          </asp:DropDownList>
+          <asp:Button ID="btnUpdateStatus" runat="server" Text="Save"
+                      CssClass="btn btn-success btn-sm mt-1" CommandName="UpdateStatus"
+                      CommandArgument='<%# Eval("Id") %>' />
         </td>
       </tr>
     </ItemTemplate>

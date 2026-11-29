@@ -54,11 +54,11 @@ namespace FoodSaver
 
             var sql = @"
                 SELECT d.*, 
-                       don.FullName AS DonorName,
-                       ngo.FullName AS NGOName
+                       donorProfile.FullName AS DonorName,
+                       ngoProfile.FullName AS NGOName
                 FROM Donations d
-                LEFT JOIN Users don ON don.Id = d.DonorId
-                LEFT JOIN Users ngo ON ngo.Id = d.ClaimedByNGOId
+                LEFT JOIN Profiles donorProfile ON donorProfile.UserId = d.DonorId
+                LEFT JOIN Profiles ngoProfile ON ngoProfile.UserId = d.ClaimedByNGOId
                 WHERE (@s = '' OR d.FoodName LIKE '%' + @s + '%')
                   AND (@st = '' OR d.Status = @st)
                 ORDER BY d.CreatedAt DESC";

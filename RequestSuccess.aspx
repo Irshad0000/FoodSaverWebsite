@@ -12,8 +12,9 @@
       We will notify you when food is available.
     </div>
 
-    <div class="d-flex justify-content-center">
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
       <a href="Dashboard.aspx" class="btn btn-success px-5 py-2">Go to Dashboard</a>
+      <a href="Notifications.aspx" class="btn btn-outline-fs px-4 py-2">View Notifications</a>
     </div>
 
   </div>

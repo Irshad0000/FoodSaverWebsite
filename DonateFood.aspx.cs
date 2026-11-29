@@ -71,15 +71,28 @@ namespace FoodSaver
 
             var userId = Convert.ToInt32(Session["UserId"]);
 
-            // Insert the new donation with a 'Pending' status so NGOs can see it
+            var foodName = txtFoodName.Text.Trim();
+
             DbHelper.ExecuteNonQuery(@"
+                SET XACT_ABORT ON;
+                BEGIN TRY
+                  BEGIN TRANSACTION;
                 INSERT INTO Donations
                   (DonorId, FoodName, FoodType, Category, Quantity,
                    PickupDate, PickupTime, Address, Notes, ImagePath, Status)
                 VALUES
-                  (@d, @n, @t, @c, @q, @pd, @pt, @ad, @nt, @img, 'Pending')",
+                  (@d, @n, @t, @c, @q, @pd, @pt, @ad, @nt, @img, 'Pending');
+
+                INSERT INTO Notifications (UserId, Title, Message, Icon, IsRead)
+                VALUES (@d, @title, @message, @icon, 0);
+                  COMMIT TRANSACTION;
+                END TRY
+                BEGIN CATCH
+                  IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                  THROW;
+                END CATCH",
                 new SqlParameter("@d", userId),
-                new SqlParameter("@n", txtFoodName.Text.Trim()),
+                new SqlParameter("@n", foodName),
                 new SqlParameter("@t", ddlFoodType.SelectedValue),
                 new SqlParameter("@c", ddlFoodCategorySafe()),
                 new SqlParameter("@q", txtQuantity.Text.Trim()),
@@ -89,7 +102,10 @@ namespace FoodSaver
                 new SqlParameter("@pt", txtPickupTime.Text.Trim()),
                 new SqlParameter("@ad", txtAddress.Text.Trim()),
                 new SqlParameter("@nt", txtNotes.Text.Trim()),
-                new SqlParameter("@img", (object)imagePath ?? DBNull.Value));
+                new SqlParameter("@img", (object)imagePath ?? DBNull.Value),
+                new SqlParameter("@title", "Donation successfully submitted"),
+                new SqlParameter("@message", "Your donation of " + foodName + " was successfully submitted and is pending review."),
+                new SqlParameter("@icon", "🍲"));
 
             // Send the donor to the success page after the donation is saved
             Response.Redirect("DonateSuccess.aspx");

@@ -83,10 +83,13 @@
         <div class="icon-circle">🖼️</div>
         <div class="txt">Upload Image</div>
         <div class="hint">JPG, PNG up to 5MB</div>
-        <asp:FileUpload ID="fileImage" runat="server" CssClass="d-none" />
+        <asp:FileUpload ID="fileImage" runat="server" CssClass="d-none"
+                        accept=".jpg,.jpeg,.png" onchange="previewDonationImage(this)" />
       </label>
 
       <asp:Label ID="lblImageName" runat="server" CssClass="text-muted d-block text-center mt-2 small" />
+      <img id="donationImagePreview" alt="Selected food" class="img-fluid rounded mt-2"
+           style="display:none; max-height:180px; object-fit:cover;" />
     </div>
 
     <asp:Button ID="btnSubmit" runat="server" Text="Submit Donation"
@@ -94,4 +97,31 @@
   </div>
 </div>
 
+</asp:Content>
+
+<asp:Content ID="DonationScripts" ContentPlaceHolderID="ScriptContent" runat="server">
+  <script>
+    function previewDonationImage(input) {
+      var preview = document.getElementById("donationImagePreview");
+      var imageName = document.getElementById("<%= lblImageName.ClientID %>");
+
+      if (!input.files || !input.files.length) {
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+        imageName.textContent = "";
+        return;
+      }
+
+      var file = input.files[0];
+      imageName.textContent = file.name;
+      if (file.type !== "image/jpeg" && file.type !== "image/png") {
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+        return;
+      }
+
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    }
+  </script>
 </asp:Content>

@@ -20,12 +20,12 @@ namespace FoodSaver
             {
                 var userId = Convert.ToInt32(Session["UserId"]);
 
-                // Join donations with users to get the NGO name for claimed donations
+                // Join donations with profiles to get the NGO name for claimed donations
                 var dt = DbHelper.ExecuteQuery(@"
                     SELECT d.Id, d.FoodName, d.Quantity, d.Status, d.CreatedAt,
-                           u.FullName AS NGOName
+                           p.FullName AS NGOName
                     FROM Donations d
-                    LEFT JOIN Users u ON u.Id = d.ClaimedByNGOId
+                    LEFT JOIN Profiles p ON p.UserId = d.ClaimedByNGOId
                     WHERE d.DonorId = @u
                     ORDER BY d.CreatedAt DESC",
                     new SqlParameter("@u", userId));

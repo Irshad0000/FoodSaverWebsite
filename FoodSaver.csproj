@@ -105,6 +105,7 @@
     <Content Include="App_Data\FoodSaverDb_log.ldf">
       <DependentUpon>FoodSaverDb.mdf</DependentUpon>
     </Content>
+    <Content Include="App_Data\ProfileSetup.sql" />
     <Content Include="App_Data\UserDeleteSetup.sql" />
     <Content Include="AvailableFood.aspx" />
     <Content Include="ChangePassword.aspx" />

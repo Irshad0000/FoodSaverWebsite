@@ -20,13 +20,22 @@ namespace FoodSaver
             }
 
             // Load the profile only on first page load, not on postbacks
-            if (!IsPostBack) LoadProfile(); 
+            if (!IsPostBack)
+            {
+                LoadProfile();
+                SetEditMode(false);
+            }
         }
 
         private void LoadProfile()
         {
             var userId = Convert.ToInt32(Session["UserId"]);
-            var dt = DbHelper.ExecuteQuery("SELECT * FROM Users WHERE Id=@u",
+            var dt = DbHelper.ExecuteQuery(@"
+                SELECT u.Email, u.Role, u.JoinedOn,
+                       p.FullName, p.Phone, p.Address, p.ProfileImage
+                FROM Users u
+                INNER JOIN Profiles p ON p.UserId = u.Id
+                WHERE u.Id=@u",
                 new SqlParameter("@u", userId));
 
             // If the user record is missing, send them back to login
@@ -42,7 +51,7 @@ namespace FoodSaver
             txtName.Text = Convert.ToString(r["FullName"]);
             txtEmail.Text = Convert.ToString(r["Email"]);
             txtPhone.Text = Convert.ToString(r["Phone"]);
-            txtAddress.Text = Convert.ToString(r["Address"]);
+            txtAddress.Text = Convert.ToString(r["Address"] == DBNull.Value ? "" : r["Address"]);
 
             // Avatar fallback - show the first letter of the user's name
             var initial = lblName.Text.Length > 0 ? lblName.Text.Substring(0, 1).ToUpper() : "?";
@@ -55,27 +64,54 @@ namespace FoodSaver
         // Saves the edited name, phone and address, then refreshes the profile
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            var name = txtName.Text.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                SetEditMode(true);
+                lblMsg.CssClass = "d-block mb-3 text-danger";
+                lblMsg.Text = "Full name is required.";
+                return;
+            }
+
             var userId = Convert.ToInt32(Session["UserId"]);
-            DbHelper.ExecuteNonQuery(
-                "UPDATE Users SET FullName=@n, Phone=@p, Address=@a WHERE Id=@u",
-                new SqlParameter("@n", txtName.Text.Trim()),
+            var updated = DbHelper.ExecuteNonQuery(
+                "UPDATE Profiles SET FullName=@n, Phone=@p, Address=@a WHERE UserId=@u",
+                new SqlParameter("@n", name),
                 new SqlParameter("@p", txtPhone.Text.Trim()),
                 new SqlParameter("@a", txtAddress.Text.Trim()),
                 new SqlParameter("@u", userId));
 
-            Session["UserName"] = txtName.Text.Trim();
+            if (updated == 0)
+            {
+                SetEditMode(true);
+                lblMsg.CssClass = "d-block mb-3 text-danger";
+                lblMsg.Text = "Your profile could not be found. Please sign in again.";
+                return;
+            }
+
+            Session["UserName"] = name;
+            LoadProfile();
+            SetEditMode(false);
 
             lblMsg.CssClass = "d-block mb-3 text-success";
             lblMsg.Text = "Profile updated successfully.";
-            LoadProfile();
         }
 
-        // Edit Profile button - just shows a hint pointing the user to the form
+        // Allows the signed-in user to edit their profile fields
         protected void btnEditProfile_Click(object sender, EventArgs e)
         {
-            // focuses the user's attention there and shows a hint.
+            SetEditMode(true);
             lblMsg.CssClass = "d-block mb-3 text-success";
-            lblMsg.Text = "You can edit your details in the form on the right, then click Save Changes.";
+            lblMsg.Text = "Update your details, then select Save Changes.";
+        }
+
+        private void SetEditMode(bool isEditing)
+        {
+            txtName.ReadOnly = !isEditing;
+            txtPhone.ReadOnly = !isEditing;
+            txtAddress.ReadOnly = !isEditing;
+            btnEditProfile.Visible = !isEditing;
+            btnSave.Visible = isEditing;
         }
 
     }

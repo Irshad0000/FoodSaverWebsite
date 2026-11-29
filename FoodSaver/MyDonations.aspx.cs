@@ -20,7 +20,7 @@ namespace FoodSaver
                 var userId = Convert.ToInt32(Session["UserId"]);
 
                 var dt = DbHelper.ExecuteQuery(@"
-                    SELECT d.Id, d.FoodName, d.Quantity, d.Status, d.CreatedAt,
+                    SELECT d.Id, d.FoodName, d.Quantity, d.Status, d.CreatedAt, d.ImagePath,
                            u.FullName AS NGOName
                     FROM Donations d
                     LEFT JOIN Users u ON u.Id = d.ClaimedByNGOId

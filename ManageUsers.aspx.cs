@@ -30,10 +30,12 @@ namespace FoodSaver
             var search = txtSearch.Text.Trim();
             var role = ddlRoleFilter.SelectedValue;
 
-            var sql = @"SELECT * FROM Users
-                        WHERE (@s = '' OR FullName LIKE '%' + @s + '%' OR Email LIKE '%' + @s + '%')
-                          AND (@r = '' OR Role = @r)
-                        ORDER BY JoinedOn DESC";
+            var sql = @"SELECT u.Id, p.FullName, u.Email, u.Role, u.IsActive, u.JoinedOn
+                        FROM Users u
+                        LEFT JOIN Profiles p ON p.UserId = u.Id
+                        WHERE (@s = '' OR p.FullName LIKE '%' + @s + '%' OR u.Email LIKE '%' + @s + '%')
+                          AND (@r = '' OR u.Role = @r)
+                        ORDER BY u.JoinedOn DESC";
 
             var dt = DbHelper.ExecuteQuery(sql,
                 new SqlParameter("@s", search),

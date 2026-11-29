@@ -37,15 +37,28 @@ namespace FoodSaver
                         : "Low";
 
             var userId = Convert.ToInt32(Session["UserId"]);
+            var foodType = ddlFoodType.SelectedValue;
 
             DbHelper.ExecuteNonQuery(@"
+                SET XACT_ABORT ON;
+                BEGIN TRY
+                  BEGIN TRANSACTION;
                 INSERT INTO Requests
                   (RequestedByUserId, FoodType, Category, Quantity,
                    RequiredDate, Address, Notes, Urgency, Status)
                 VALUES
-                  (@u, @t, @c, @q, @rd, @ad, @n, @ur, 'Pending')",
+                  (@u, @t, @c, @q, @rd, @ad, @n, @ur, 'Pending');
+
+                INSERT INTO Notifications (UserId, Title, Message, Icon, IsRead)
+                VALUES (@u, @title, @message, @icon, 0);
+                  COMMIT TRANSACTION;
+                END TRY
+                BEGIN CATCH
+                  IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                  THROW;
+                END CATCH",
                 new SqlParameter("@u", userId),
-                new SqlParameter("@t", ddlFoodType.SelectedValue),
+                new SqlParameter("@t", foodType),
                 new SqlParameter("@c", string.IsNullOrEmpty(ddlCategory.SelectedValue)
                                           ? (object)DBNull.Value
                                           : ddlCategory.SelectedValue),
@@ -55,7 +68,10 @@ namespace FoodSaver
                                           : DateTime.Parse(txtRequiredDate.Text)),
                 new SqlParameter("@ad", txtAddress.Text.Trim()),
                 new SqlParameter("@n", txtNotes.Text.Trim()),
-                new SqlParameter("@ur", urgency));
+                new SqlParameter("@ur", urgency),
+                new SqlParameter("@title", "Food request submitted"),
+                new SqlParameter("@message", "Your request for " + foodType + " was submitted and is pending."),
+                new SqlParameter("@icon", "📦"));
 
             Response.Redirect("RequestSuccess.aspx");
         }
