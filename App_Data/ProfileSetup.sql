@@ -51,3 +51,21 @@ IF COL_LENGTH('dbo.Users', 'Phone') IS NOT NULL
 
 IF COL_LENGTH('dbo.Users', 'FullName') IS NOT NULL
 	EXEC sp_executesql N'ALTER TABLE dbo.Users DROP COLUMN FullName';
+
+IF OBJECT_ID('dbo.PasswordResetTokens', 'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.PasswordResetTokens
+	(
+		UserId INT NOT NULL CONSTRAINT PK_PasswordResetTokens PRIMARY KEY,
+		TokenHash BINARY(32) NOT NULL CONSTRAINT UQ_PasswordResetTokens_TokenHash UNIQUE,
+		ExpiresAtUtc DATETIME2(0) NOT NULL,
+		UsedAtUtc DATETIME2(0) NULL,
+		VerifiedAtUtc DATETIME2(0) NULL,
+		CreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_PasswordResetTokens_CreatedAtUtc DEFAULT (SYSUTCDATETIME()),
+		CONSTRAINT FK_PasswordResetTokens_Users FOREIGN KEY (UserId)
+			REFERENCES dbo.Users(Id) ON DELETE CASCADE
+	);
+END;
+
+IF COL_LENGTH('dbo.PasswordResetTokens', 'VerifiedAtUtc') IS NULL
+	ALTER TABLE dbo.PasswordResetTokens ADD VerifiedAtUtc DATETIME2(0) NULL;

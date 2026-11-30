@@ -25,7 +25,7 @@
         min-height: 560px;
     }
 
-    /* RIGHT panel — reset form */
+    /* RIGHT panel — account recovery form */
     .forgot-right {
         padding: 60px 50px;
     }
@@ -59,20 +59,52 @@
             <i class="bi bi-arrow-counterclockwise"></i>
           </div>
 
-          <h3 class="fw-bold mb-2">Forgot Password?</h3>
-          <p class="text-muted mb-4" style="font-size:.92rem;">
-            Enter your email address and we'll send you a link to reset your password.
-          </p>
-
           <asp:Label ID="lblMsg" runat="server" CssClass="d-block mb-2 text-start" />
 
-          <div class="mb-3 text-start">
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"
-                         TextMode="Email" placeholder="Email Address" />
-          </div>
+          <asp:Panel ID="pnlRequest" runat="server">
+            <h3 class="fw-bold mb-2">Forgot Password?</h3>
+            <p class="text-muted mb-4" style="font-size:.92rem;">
+              Enter your registered email address and we'll send you a verification code.
+            </p>
+            <div class="mb-3 text-start">
+              <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"
+                           TextMode="Email" placeholder="Email Address" />
+            </div>
+            <asp:Button ID="btnSend" runat="server" Text="✉  Send OTP"
+                        CssClass="btn btn-success w-100 py-2 mb-3" OnClick="btnSend_Click" />
+          </asp:Panel>
 
-          <asp:Button ID="btnSend" runat="server" Text="✉  Send Reset Link"
-                      CssClass="btn btn-success w-100 py-2 mb-3" OnClick="btnSend_Click" />
+          <asp:Panel ID="pnlVerify" runat="server" Visible="false">
+            <h3 class="fw-bold mb-2">Verify your email</h3>
+            <p class="text-muted mb-4" style="font-size:.92rem;">
+              Enter the six-digit code we sent to your email. The code expires in 2 minutes.
+            </p>
+            <div class="mb-3 text-start">
+              <asp:TextBox ID="txtOtp" runat="server" CssClass="form-control"
+                           TextMode="SingleLine" MaxLength="6" placeholder="6-digit verification code" />
+            </div>
+            <asp:Button ID="btnVerify" runat="server" Text="Verify OTP"
+                        CssClass="btn btn-success w-100 py-2 mb-3" OnClick="btnVerify_Click" />
+            <asp:Button ID="btnRestart" runat="server" Text="Request a new code"
+                        CssClass="btn btn-outline-fs w-100 py-2 mb-3" OnClick="btnRestart_Click" />
+          </asp:Panel>
+
+          <asp:Panel ID="pnlReset" runat="server" Visible="false">
+            <h3 class="fw-bold mb-2">Create a new password</h3>
+            <p class="text-muted mb-4" style="font-size:.92rem;">Choose a new password for your account.</p>
+            <div class="mb-3 text-start">
+              <label class="form-label" for="txtResetPassword">New password</label>
+              <asp:TextBox ID="txtResetPassword" runat="server" CssClass="form-control"
+                           TextMode="Password" MaxLength="100" />
+            </div>
+            <div class="mb-3 text-start">
+              <label class="form-label" for="txtConfirmPassword">Confirm new password</label>
+              <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control"
+                           TextMode="Password" MaxLength="100" />
+            </div>
+            <asp:Button ID="btnReset" runat="server" Text="Reset Password"
+                        CssClass="btn btn-success w-100 py-2 mb-3" OnClick="btnReset_Click" />
+          </asp:Panel>
 
           <a href="Login.aspx" class="btn btn-outline-fs w-100 py-2">
             ← Back to Login

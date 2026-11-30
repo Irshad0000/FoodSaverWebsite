@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI;
 
@@ -36,10 +35,21 @@ namespace FoodSaver
                     new SqlParameter("@u", userId));
                 lblRequests.Text = requests != null ? requests.ToString() : "0";
 
-                // Placeholder numbers for prototype - to be calculated from real data later
-                // Simple derived numbers (mocked for prototype)
-                lblMeals.Text = "08";
-                lblPeople.Text = "120";
+                // Count completed donation records instead of interpreting free-text quantities as meals.
+                var receivedMealCount = DbHelper.ExecuteScalar(@"
+                    SELECT COUNT(*) FROM Donations
+                    WHERE Status='Completed' AND ClaimedByNGOId=@u",
+                    new SqlParameter("@u", userId));
+                lblMeals.Text = Convert.ToString(receivedMealCount);
+
+                var peopleHelpedCount = role == "NGO"
+                    ? receivedMealCount
+                    : DbHelper.ExecuteScalar(@"
+                        SELECT COUNT(*) FROM Donations
+                        WHERE Status='Completed' AND DonorId=@u",
+                        new SqlParameter("@u", userId));
+                // Treat one completed donation as one person helped.
+                lblPeople.Text = Convert.ToString(peopleHelpedCount);
 
                 // Recent donations (this user)
                 var dtDon = DbHelper.ExecuteQuery(
@@ -71,5 +81,6 @@ namespace FoodSaver
                 }
             }
         }
+
     }
 }

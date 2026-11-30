@@ -41,7 +41,7 @@ namespace FoodSaver
                 new SqlParameter("@n", txtName.Text.Trim()),
                 new SqlParameter("@e", txtEmail.Text.Trim()),
                 new SqlParameter("@p", txtPhone.Text.Trim()),
-                new SqlParameter("@pw", txtPwd.Text),
+                new SqlParameter("@pw", PasswordHasher.Hash(txtPwd.Text)),
                 new SqlParameter("@r", ddlRole.SelectedValue));
 
             Response.Redirect("Login.aspx");

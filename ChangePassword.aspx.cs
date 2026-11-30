@@ -43,7 +43,7 @@ namespace FoodSaver
             if (dt.Rows.Count == 0) { Response.Redirect("Login.aspx"); return; }
 
             var currentDb = Convert.ToString(dt.Rows[0]["Password"]);
-            if (currentDb != txtCurrent.Text)
+            if (!PasswordHasher.Verify(txtCurrent.Text, currentDb))
             {
                 lblMsg.Text = "Current password is incorrect.";
                 return;
@@ -51,7 +51,7 @@ namespace FoodSaver
 
             DbHelper.ExecuteNonQuery(
                 "UPDATE Users SET Password=@p WHERE Id=@u",
-                new SqlParameter("@p", txtNew.Text),
+                new SqlParameter("@p", PasswordHasher.Hash(txtNew.Text)),
                 new SqlParameter("@u", userId));
 
             lblMsg.CssClass = "d-block mb-3 text-success";

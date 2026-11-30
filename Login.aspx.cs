@@ -21,20 +21,28 @@ namespace FoodSaver
             if (!Page.IsValid) return;
 
             var dt = DbHelper.ExecuteQuery(
-                @"SELECT TOP 1 u.Id, p.FullName, u.Role
+                @"SELECT TOP 1 u.Id, p.FullName, u.Role, u.Password
                   FROM Users u
                   INNER JOIN Profiles p ON p.UserId = u.Id
-                  WHERE u.Email=@e AND u.Password=@p",
-                new SqlParameter("@e", txtEmail.Text.Trim()),
-                new SqlParameter("@p", txtPwd.Text));
+                  WHERE u.Email=@e",
+                new SqlParameter("@e", txtEmail.Text.Trim()));
 
-            if (dt.Rows.Count == 0)
+            if (dt.Rows.Count == 0 || !PasswordHasher.Verify(
+                    txtPwd.Text, Convert.ToString(dt.Rows[0]["Password"])))
             {
                 lblMsg.Text = "Invalid email or password.";
                 return;
             }
 
             var row = dt.Rows[0];
+            var storedPassword = Convert.ToString(row["Password"]);
+            if (!PasswordHasher.IsHashed(storedPassword))
+            {
+                DbHelper.ExecuteNonQuery("UPDATE Users SET Password=@p WHERE Id=@u",
+                    new SqlParameter("@p", PasswordHasher.Hash(txtPwd.Text)),
+                    new SqlParameter("@u", row["Id"]));
+            }
+
             Session["UserId"] = row["Id"];
             Session["UserName"] = row["FullName"];
             Session["Role"] = row["Role"];

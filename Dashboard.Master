@@ -21,7 +21,7 @@
 <div class="db-layout">
     <aside class="sidebar">
         <%-- Sidebar navigation - menu items change based on whether the user is a Donor or NGO --%>
-    <a class="sidebar-brand" href="Default.aspx">
+    <a class="sidebar-brand" href="Dashboard.aspx">
              <img src="Images/logo-dashboard.png" alt="FoodSaver" style="height:30px;" />
                <span>FoodSaver</span>
             </a>
